@@ -187,6 +187,19 @@ html, body {
   border-color: rgba(255, 226, 160, 0.35);
 }
 #introOverlay.bursting #introSkipBtn { opacity: 0; pointer-events: none; }
+#introOverlay.awaiting-open #introSkipBtn {
+  background: linear-gradient(135deg, #fce2a2, #d99f3c);
+  color: #161006;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 11px 18px;
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  text-align: center;
+  border-color: #fff3cf;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.58), 0 0 28px rgba(255, 214, 122, 0.78);
+  animation: musicPromptPulse 1.7s ease-in-out infinite;
+}
 
 #hud {
   position: fixed;
@@ -458,15 +471,20 @@ button:active { transform: scale(0.97); }
   pointer-events: auto;
   transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.12s;
 }
-label.ctl-btn:active { transform: scale(0.97); }
-.sr-file-input {
-  position: fixed;
-  left: -9999px;
-  top: 0;
-  width: 1px;
-  height: 1px;
+label.ctl-btn:active, .file-pick-btn:active { transform: scale(0.97); }
+.file-pick-btn {
+  position: relative;
+  overflow: hidden;
+}
+.file-overlay-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  pointer-events: none;
+  font-size: 0;
+  cursor: pointer;
+  z-index: 2;
 }
 .multi-file-fallback {
   display: none;
@@ -474,8 +492,21 @@ label.ctl-btn:active { transform: scale(0.97); }
   margin-top: 2px;
   font-size: 11.5px;
 }
+.mobile-upload-tip {
+  display: none;
+  font-size: 10.5px;
+  line-height: 1.48;
+  color: #e7d8b5;
+  background: rgba(246, 213, 139, 0.08);
+  border: 1px solid rgba(246, 213, 139, 0.22);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
 body.is-mobile .multi-file-fallback {
   display: inline-flex;
+}
+body.is-mobile .mobile-upload-tip {
+  display: block;
 }
 .ctl-btn:hover {
   background: rgba(246, 213, 139, 0.15);

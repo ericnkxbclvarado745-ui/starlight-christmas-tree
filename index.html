@@ -11,7 +11,8 @@
 <meta property="og:image" content="./assets/og_cover.jpg">
 <title>星河圣诞树 · MERRY CHRISTMAS 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Cpath d='M32 6L36 22L52 24L39 33L43 49L32 39L21 49L25 33L12 24L28 22Z' fill='%23ffd57a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=my1q6o7k">
+<link rel="preload" href="./assets/laibujiani_djazhi.mp3" as="audio" type="audio/mpeg">
+<link rel="stylesheet" href="./style.css?v=my1qlm9r">
 </head>
 <body data-mode="tree" data-theme="gold" data-font="serif">
 <canvas id="stage" tabindex="0" aria-label="3D可交互粒子圣诞树，拖动旋转，滚轮缩放，点击照片聚焦，双击天空绽放烟花"></canvas>
@@ -120,12 +121,22 @@
         <div class="sec-title">资源管理 <small id="photoCountTag">12 张照片</small></div>
         <div id="saveStatusBadge" class="save-badge">✓ 本机已自动保存 · 刷新不丢失</div>
         <div class="btn-grid two">
-          <label id="uploadPhotoBtn" for="photoFileInput" class="ctl-btn accent" role="button" tabindex="0">+ 批量上传照片</label>
+          <div id="uploadPhotoBtn" class="ctl-btn accent file-pick-btn" role="button" tabindex="0">
+            <span>+ 批量上传照片</span>
+            <input id="photoFileInput" class="file-overlay-input" type="file" accept="image/*" multiple>
+          </div>
           <button id="managePhotoBtn" class="ctl-btn">管理与编辑</button>
-          <label id="uploadMusicBtn" for="audioFileInput" class="ctl-btn" role="button" tabindex="0">♪ 上传音乐</label>
+          <div id="uploadMusicBtn" class="ctl-btn file-pick-btn" role="button" tabindex="0">
+            <span>♪ 上传音乐</span>
+            <input id="audioFileInput" class="file-overlay-input" type="file" accept="audio/*">
+          </div>
           <button id="hideHudBtn" class="ctl-btn">隐藏界面 (H)</button>
         </div>
-        <label id="uploadMultiFallbackBtn" for="photoAnyFileInput" class="ctl-btn accent multi-file-fallback" role="button" tabindex="0">📂 手机相册多选（一次勾选多张）</label>
+        <div id="uploadMultiFallbackBtn" class="ctl-btn accent file-pick-btn multi-file-fallback" role="button" tabindex="0">
+          <span>📂 手机文件多选（一次勾选多张）</span>
+          <input id="photoAnyFileInput" class="file-overlay-input" type="file" multiple>
+        </div>
+        <div id="mobileUploadTip" class="mobile-upload-tip">💡 多选提示：相册内若单击只选 1 张，请<b>长按第 1 张</b>勾选多张，或点上方「📂 手机文件多选」。</div>
         <div class="btn-grid two" style="margin-top:6px">
           <button id="panelShareBtn" class="ctl-btn primary-gold">🎁 分享给朋友</button>
           <button id="snapshotBtn" class="ctl-btn">📷 保存贺卡</button>
@@ -187,35 +198,57 @@
 <!-- Pure Cinema Mode Restore Chip -->
 <button id="restoreHudBtn" class="glass pill-btn" title="恢复操作界面 (H)">显示界面 · H</button>
 
-<!-- Accessible Visually-Hidden File Inputs (never display:none so mobile multi-select works reliably) & Embedded Auto-Play BGM -->
-<audio id="bgmAudio" src="./assets/laibujiani_djazhi.m4a" loop preload="auto" autoplay playsinline webkit-playsinline></audio>
+<!-- Embedded / Fast-Streaming Auto-Play BGM + Early WeChat & Mobile Gesture Unlocker -->
+<audio id="bgmAudio" src="./assets/laibujiani_djazhi.mp3" loop preload="auto" autoplay playsinline webkit-playsinline x5-playsinline></audio>
 <script>
 (function () {
   var a = document.getElementById('bgmAudio');
   if (!a) return;
   a.loop = true;
+  a.muted = false;
   a.volume = 0.72;
+  var tryPlay = function () {
+    if (!a.paused) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = window.__earlyAudioCtx || (window.__earlyAudioCtx = new AC());
+        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      a.muted = false;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  };
   var wxPlay = function () {
     if (!a.paused) return;
     try {
       if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
-        window.WeixinJSBridge.invoke('getNetworkType', {}, function () {
-          var p = a.play();
-          if (p && p.catch) p.catch(function () {});
-        });
+        window.WeixinJSBridge.invoke('getNetworkType', {}, tryPlay);
       } else {
-        var p = a.play();
-        if (p && p.catch) p.catch(function () {});
+        tryPlay();
       }
-    } catch (e) {}
+    } catch (e) { tryPlay(); }
   };
   if (window.WeixinJSBridge) wxPlay();
   else document.addEventListener('WeixinJSBridgeReady', wxPlay, { once: true });
+  document.addEventListener('YixinJSBridgeReady', wxPlay, { once: true });
+  window.addEventListener('pageshow', tryPlay);
+  // Early pre-app.js mobile gesture unlock (valid activation events only: touchend & click!)
+  var earlyTap = function () {
+    if (window.__audioEngineReady || !a.paused) {
+      document.removeEventListener('touchend', earlyTap, true);
+      document.removeEventListener('click', earlyTap, true);
+      return;
+    }
+    tryPlay();
+  };
+  document.addEventListener('touchend', earlyTap, { capture: true, passive: true });
+  document.addEventListener('click', earlyTap, { capture: true, passive: true });
 })();
 </script>
-<input id="photoFileInput" class="sr-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif" multiple="multiple">
-<input id="photoAnyFileInput" class="sr-file-input" type="file" multiple="multiple">
-<input id="audioFileInput" class="sr-file-input" type="file" accept="audio/*">
 
 <!-- Photo Wall Manager Modal -->
 <dialog id="photoModal" class="glass">
@@ -223,11 +256,17 @@
     <h2>相册管理 · 照片墙</h2>
     <button id="closeModalBtn" class="icon-btn" aria-label="关闭">✕</button>
   </div>
-  <p class="modal-tip">支持一次批量多选多张照片，自动持久保存至本机（刷新不丢失）。若安卓相册点击直接单选，请长按第一张勾选多张，或点下方「📂 系统文件多选」。</p>
+  <p class="modal-tip" id="photoModalTip">支持一次批量多选多张照片，自动持久保存至本机（刷新不丢失）。若手机相册单击只选 1 张，请<b>长按第 1 张</b>进入多选，或点下方「📂 系统文件多选」（微信内可点右上角「···」→「在浏览器中打开」畅享相册多选）。</p>
   <div id="photoGrid"></div>
   <div class="modal-foot">
-    <label id="modalAddBtn" for="photoFileInput" class="ctl-btn accent" role="button" tabindex="0">+ 批量添加照片</label>
-    <label id="modalMultiFileBtn" for="photoAnyFileInput" class="ctl-btn accent" role="button" tabindex="0">📂 系统文件多选</label>
+    <div id="modalAddBtn" class="ctl-btn accent file-pick-btn" role="button" tabindex="0">
+      <span>+ 批量添加照片</span>
+      <input id="modalPhotoFileInput" class="file-overlay-input" type="file" accept="image/*" multiple>
+    </div>
+    <div id="modalMultiFileBtn" class="ctl-btn accent file-pick-btn" role="button" tabindex="0">
+      <span>📂 系统文件多选</span>
+      <input id="modalAnyFileInput" class="file-overlay-input" type="file" multiple>
+    </div>
     <button id="modalShareBtn" class="ctl-btn primary-gold">🎁 生成分享链接</button>
     <button id="modalRestoreBtn" class="ctl-btn">恢复默认相册</button>
     <button id="modalDoneBtn" class="ctl-btn">完成</button>
@@ -263,6 +302,6 @@
   <div>正在点亮星河圣诞树…</div>
 </div>
 
-<script src="./app.js?v=my1q6o7k" defer></script>
+<script src="./app.js?v=my1qlm9r" defer></script>
 </body>
 </html>
