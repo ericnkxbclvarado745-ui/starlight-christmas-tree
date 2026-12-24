@@ -289,7 +289,7 @@ body[data-font="modern"] #titleSub {
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  z-index: 12;
+  z-index: 19;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 body.panel-collapsed #panel {
@@ -450,6 +450,32 @@ button:active { transform: scale(0.97); }
   border: 1px solid rgba(255, 225, 160, 0.16);
   color: #efe9dc;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.12s;
+}
+label.ctl-btn:active { transform: scale(0.97); }
+.sr-file-input {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.multi-file-fallback {
+  display: none;
+  width: 100%;
+  margin-top: 2px;
+  font-size: 11.5px;
+}
+body.is-mobile .multi-file-fallback {
+  display: inline-flex;
 }
 .ctl-btn:hover {
   background: rgba(246, 213, 139, 0.15);
@@ -672,6 +698,33 @@ body[data-mode="focus"] #focusBar {
   color: rgba(235, 226, 206, 0.72);
   text-align: center;
   letter-spacing: 0.03em;
+}
+
+/* Floating Music Unlock Pill (auto-shown only when browser blocks autoplay until first tap) */
+#musicPromptBtn {
+  position: absolute;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(252, 226, 162, 0.96), rgba(217, 159, 60, 0.94));
+  color: #161006;
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 8px 18px;
+  border: 1px solid #fff2cc;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 214, 122, 0.55);
+  white-space: nowrap;
+  animation: musicPromptPulse 1.9s ease-in-out infinite;
+}
+#musicPromptBtn[hidden] { display: none; }
+body[data-mode="focus"] #musicPromptBtn {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 126px);
+}
+@keyframes musicPromptPulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 14px rgba(255, 214, 122, 0.42); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.58), 0 0 28px rgba(255, 226, 152, 0.85); }
 }
 
 /* Toast Notification */
@@ -1031,9 +1084,16 @@ dialog#photoModal::backdrop, dialog#shareModal::backdrop {
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 106px);
     max-width: calc(100vw - 20px);
   }
+  #musicPromptBtn {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 106px);
+    font-size: 12px;
+    padding: 7px 14px;
+    max-width: calc(100vw - 24px);
+  }
   body.on-netlify #bottomDock { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px); }
   body.on-netlify #gestureBox { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 116px); }
   body.on-netlify #focusBar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 162px); }
+  body.on-netlify #musicPromptBtn { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 162px); }
   body.on-netlify #introSkipBtn { bottom: calc(max(26px, env(safe-area-inset-bottom)) + 52px); }
   #toast { top: calc(max(12px, env(safe-area-inset-top)) + 114px); font-size: 12px; padding: 7px 14px; }
 }
