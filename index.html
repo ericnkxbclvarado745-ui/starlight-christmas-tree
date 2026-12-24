@@ -11,7 +11,7 @@
 <meta property="og:image" content="./assets/og_cover.jpg">
 <title>星河圣诞树 · MERRY CHRISTMAS 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Cpath d='M32 6L36 22L52 24L39 33L43 49L32 39L21 49L25 33L12 24L28 22Z' fill='%23ffd57a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=mxugxjjq">
+<link rel="stylesheet" href="./style.css?v=my1nmrmj">
 </head>
 <body data-mode="tree" data-theme="gold" data-font="serif">
 <canvas id="stage" tabindex="0" aria-label="3D可交互粒子圣诞树，拖动旋转，滚轮缩放，点击照片聚焦，双击天空绽放烟花"></canvas>
@@ -35,6 +35,12 @@
 </div>
 
 <div id="hud">
+  <!-- Shared Tree Visitor Banner (only visible when opened via ?s=xxxx) -->
+  <div id="sharedBanner" class="glass" hidden>
+    <span>🎁 正在浏览好友专属定制圣诞树</span>
+    <button id="makeMyOwnBtn" class="ctl-btn primary-gold">我也要做一棵</button>
+  </div>
+
   <!-- Top Gilded Title -->
   <header id="heroTitle" aria-label="圣诞祝福标题">
     <div class="title-ornament" aria-hidden="true"><i></i><span>✦</span><i></i></div>
@@ -112,22 +118,25 @@
 
       <section class="card-sec">
         <div class="sec-title">资源管理 <small id="photoCountTag">12 张照片</small></div>
+        <div id="saveStatusBadge" class="save-badge">✓ 本机已自动保存 · 刷新不丢失</div>
         <div class="btn-grid two">
           <button id="uploadPhotoBtn" class="ctl-btn accent">+ 上传照片</button>
-          <button id="managePhotoBtn" class="ctl-btn">管理照片</button>
+          <button id="managePhotoBtn" class="ctl-btn">管理与编辑</button>
           <button id="uploadMusicBtn" class="ctl-btn">♪ 上传音乐</button>
           <button id="hideHudBtn" class="ctl-btn">隐藏界面 (H)</button>
         </div>
         <div class="btn-grid two" style="margin-top:6px">
+          <button id="panelShareBtn" class="ctl-btn primary-gold">🎁 分享给朋友</button>
           <button id="snapshotBtn" class="ctl-btn">📷 保存贺卡</button>
-          <button id="resetAllBtn" class="ctl-btn">↺ 还原设定</button>
         </div>
+        <button id="resetAllBtn" class="ctl-btn" style="margin-top:6px;width:100%">↺ 还原全部默认设定</button>
       </section>
     </div>
   </aside>
 
   <!-- Top-Right Quick Cinema Bar -->
   <div id="topTools" class="glass pill-bar">
+    <button id="topShareBtn" class="tool-btn share-pill" title="生成专属网址发给朋友，对方打开即看你上传的照片">🎁<span class="btn-txt"> 分享</span></button>
     <button id="tourBtn" class="tool-btn" title="浪漫影院放映：圣诞树 → 星空 → 12张照片转场 → 爱心">🎬<span class="btn-txt"> 影院放映</span></button>
     <button id="replayIntroBtn" class="tool-btn" title="重播 0%→100% 浪漫开场动画">↻<span class="btn-txt"> 重播开场</span></button>
     <button id="topPhotoBtn" class="tool-btn" title="保存高清圣诞贺卡 (P)">📷</button>
@@ -185,12 +194,37 @@
     <h2>相册管理 · 照片墙</h2>
     <button id="closeModalBtn" class="icon-btn" aria-label="关闭">✕</button>
   </div>
-  <p class="modal-tip">点击任意照片可立即在 3D 圣诞树中拉近聚焦展示。支持批量上传你的合照或回忆照片。</p>
+  <p class="modal-tip">上传的照片会自动持久保存至本机（刷新不丢失）。可编辑每张照片的标题与短笺、调整顺序，并一键生成分享链接发给朋友。</p>
   <div id="photoGrid"></div>
   <div class="modal-foot">
     <button id="modalAddBtn" class="ctl-btn accent">+ 添加照片</button>
+    <button id="modalShareBtn" class="ctl-btn primary-gold">🎁 生成分享链接</button>
     <button id="modalRestoreBtn" class="ctl-btn">恢复默认相册</button>
-    <button id="modalDoneBtn" class="ctl-btn primary-gold">完成</button>
+    <button id="modalDoneBtn" class="ctl-btn">完成</button>
+  </div>
+</dialog>
+
+<!-- Cloud Share Link Modal (Scheme A) -->
+<dialog id="shareModal" class="glass">
+  <div class="modal-head">
+    <h2>🎁 生成专属分享链接</h2>
+    <button id="closeShareBtn" class="icon-btn" aria-label="关闭">✕</button>
+  </div>
+  <p class="modal-tip">将你当前上传的照片、标题短笺、祝福语与主题风格打包上传至云端，生成专属网址发给朋友，对方在手机或电脑打开即可看到和你完全一样的效果。</p>
+  <div class="share-summary" id="shareSummary"></div>
+  <div class="share-actions-top">
+    <button id="generateShareBtn" class="ctl-btn primary-gold share-go-btn">✦ 立即生成专属分享链接</button>
+  </div>
+  <div id="shareStatus" class="share-status"></div>
+  <div id="shareResultBox" class="share-result" hidden>
+    <label class="row-label" for="shareUrlInput">专属分享网址（永久有效）</label>
+    <div class="share-url-row">
+      <input id="shareUrlInput" class="text-in" type="text" readonly>
+      <button id="copyShareBtn" class="ctl-btn primary-gold">📋 复制</button>
+    </div>
+    <div class="share-extra-row">
+      <button id="openSharePreviewBtn" class="ctl-btn accent">🔗 以好友视角打开预览</button>
+    </div>
   </div>
 </dialog>
 
@@ -199,6 +233,6 @@
   <div>正在点亮星河圣诞树…</div>
 </div>
 
-<script src="./app.js?v=mxugxjjq" defer></script>
+<script src="./app.js?v=my1nmrmj" defer></script>
 </body>
 </html>
