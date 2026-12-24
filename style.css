@@ -1031,6 +1031,10 @@ dialog#photoModal::backdrop, dialog#shareModal::backdrop {
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 106px);
     max-width: calc(100vw - 20px);
   }
+  body.on-netlify #bottomDock { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px); }
+  body.on-netlify #gestureBox { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 116px); }
+  body.on-netlify #focusBar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 162px); }
+  body.on-netlify #introSkipBtn { bottom: calc(max(26px, env(safe-area-inset-bottom)) + 52px); }
   #toast { top: calc(max(12px, env(safe-area-inset-top)) + 114px); font-size: 12px; padding: 7px 14px; }
 }
 
